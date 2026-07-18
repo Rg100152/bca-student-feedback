@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Feedback System - BCA Project</title>
+    <style>
+        /* ---------- Global Reset & Base ---------- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        /* ---------- Main Container ---------- */
+        .container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border-radius: 30px;
+            padding: 30px;
+            max-width: 900px;
+            width: 100%;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            transition: 0.3s;
+        }
+
+        h1 {
+            text-align: center;
+            color: #fff;
+            font-weight: 700;
+            font-size: 2.2rem;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+            text-shadow: 0 0 20px rgba(108, 92, 231, 0.4);
+        }
+
+        .sub-head {
+            text-align: center;
+            color: #b0b0d0;
+            margin-bottom: 25px;
+            font-size: 0.95rem;
+            border-bottom: 1px dashed rgba(255, 255, 255, 0.1);
+            padding-bottom: 15px;
+        }
+
+        /* ---------- Pages (Show/Hide) ---------- */
+        .page {
+            display: none;
+            animation: fadeIn 0.4s ease-in-out;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            0% {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ---------- Cards & Forms ---------- */
+        .card {
+            background: rgba(255, 255, 255, 0.07);
+            border-radius: 20px;
+            padding: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        label {
+            color: #d0d0f0;
+            font-weight: 600;
+            display: block;
+            margin-bottom: 6px;
+            font-size: 0.9rem;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 14px 18px;
+            border-radius: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            background: rgba(255, 255, 255, 0.06);
+            color: #fff;
+            font-size: 1rem;
+            transition: 0.3s;
+            outline: none;
+        }
+
+        input:focus,
+        select:focus {
+            border-color: #6c5ce7;
+            background: rgba(255, 255, 255, 0.1);
+            box-shadow: 0 0 20px rgba(108, 92, 231, 0.15);
+        }
+
+        input::placeholder {
+            color: #8888aa;
+        }
+
+        select option {
+            background: #1a1a2e;
+            color: #fff;
+        }
+
+        /* ---------- Star Rating (Custom) ---------- */
+        .star-rating {
+            display: flex;
+            flex-direction: row-reverse;
+            justify-content: flex-end;
+            gap: 8px;
+            padding: 10px 0;
+        }
+
+        .star-rating input {
+            display: none;
+        }
+
+        .star-rating label {
+            font-size: 2.8rem;
+            color: #444466;
+            cursor: pointer;
+            transition: 0.2s;
+            line-height: 1;
+        }
+
+        .star-rating label:hover,
+        .star-rating label:hover~label,
+        .star-rating input:checked~label {
+            color: #ffd93d;
+            text-shadow: 0 0 25px rgba(255, 217, 61, 0.5);
+            transform: scale(1.05);
+        }
+
+        /* ---------- Buttons ---------- */
+        .btn {
+            padding: 14px 30px;
+            border: none;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.3s;
+            display: inline-block;
+            letter-spacing: 0.5px;
+            margin-top: 5px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #6c5ce7, #a29bfe);
+            color: #fff;
+            width: 100%;
+            box-shadow: 0 8px 20px rgba(108, 92, 231, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 30px rgba(108, 92, 231, 0.5);
+        }
+
+        .btn-danger {
+            background: #e74c3c;
+            color: #fff;
+            padding: 8px 18px;
+            font-size: 0.8rem;
+        }
+
+        .btn-danger:hover {
+            background: #c0392b;
+            transform: scale(1.05);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: #a29bfe;
+            border: 2px solid #a29bfe;
+            padding: 10px 25px;
+            font-size: 0.9rem;
+        }
+
+        .btn-outline:hover {
+            background: #a29bfe;
+            color: #1a1a2e;
+        }
+
+        .btn-sm {
+            padding: 8px 18px;
+            font-size: 0.85rem;
+            width: auto;
+        }
+
+        .flex-btns {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        /* ---------- Admin Dashboard Table ---------- */
+        .table-wrap {
+            overflow-x: auto;
+            margin-top: 15px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            color: #eee;
+            font-size: 0.9rem;
+        }
+
+        th {
+            background: rgba(108, 92, 231, 0.3);
+            color: #fff;
+            padding: 14px 10px;
+            text-align: left;
+            border-bottom: 2px solid #6c5ce7;
+        }
+
+        td {
+            padding: 12px 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            vertical-align: middle;
+        }
+
+        tr:hover {
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .badge {
+            background: #6c5ce7;
+            padding: 4px 12px;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        .rating-stars-display {
+            color: #ffd93d;
+            letter-spacing: 2px;
+        }
+
+        /* ---------- Admin Stats Cards ---------- */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .stat-item {
+            background: rgba(255, 255, 255, 0.06);
+            padding: 15px;
+            border-radius: 16px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .stat-item h3 {
+            color: #a29bfe;
+            font-size: 1.8rem;
+        }
+
+        .stat-item p {
+            color: #b0b0d0;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* ---------- Messages / Toasts ---------- */
+        .toast {
+            background: #00b894;
+            color: #fff;
+            padding: 14px 22px;
+            border-radius: 16px;
+            margin-bottom: 20px;
+            display: none;
+            font-weight: 600;
+            text-align: center;
+            border-left: 6px solid #00d2a0;
+        }
+
+        .toast.error {
+            background: #e74c3c;
+            border-left-color: #ff6b6b;
+        }
+
+        .toast.show {
+            display: block;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+        .mt-20 {
+            margin-top: 20px;
+        }
+        .mb-10 {
+            margin-bottom: 10px;
+        }
+        .text-muted {
+            color: #8888aa;
+            font-size: 0.85rem;
+        }
+
+        /* ---------- Responsive ---------- */
+        @media (max-width: 600px) {
+            .container {
+                padding: 15px;
+            }
+            h1 {
+                font-size: 1.6rem;
+            }
+            .star-rating label {
+                font-size: 2.2rem;
+            }
+            .stats {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>📝 Student Feedback</h1>
+        <p class="sub-head">BCA Final Year Project · System Evaluation</p>
+
+        <!-- ========== TOAST MESSAGE ========== -->
+        <div id="toast" class="toast">Success!</div>
+
+        <!-- ========================================= -->
+        <!-- PAGE 1: STUDENT LOGIN                     -->
+        <!-- ========================================= -->
+        <div id="page-login" class="page active">
+            <div class="card">
+                <h2 style="color:#fff; margin-bottom:20px;">👋 Student Login</h2>
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="studentName" placeholder="e.g. Rahul Sharma" />
+                </div>
+                <div class="form-group">
+                    <label>Roll Number</label>
+                    <input type="text" id="rollNo" placeholder="e.g. BCA-2024-001" />
+                </div>
+                <button class="btn btn-primary" onclick="studentLogin()">🔓 Enter Feedback Portal</button>
+                <div class="text-center mt-20">
+                    <span class="text-muted">🔐 Admin? </span>
+                    <button class="btn btn-outline btn-sm" onclick="showPage('page-admin-login')">Go to Admin</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================= -->
+        <!-- PAGE 2: FEEDBACK FORM                     -->
+        <!-- ========================================= -->
+        <div id="page-feedback" class="page">
+            <div class="card">
+                <h2 style="color:#fff; margin-bottom:5px;">⭐ Give Feedback</h2>
+                <p style="color:#b0b0d0; margin-bottom:20px;">Welcome, <span id="displayName" style="color:#a29bfe; font-weight:700;"></span> (<span id="displayRoll" style="color:#888;"></span>)</p>
+
+                <div class="form-group">
+                    <label>Select Teacher</label>
+                    <select id="teacherSelect">
+                        <option value="Dr. Anita Verma">Dr. Anita Verma (Python)</option>
+                        <option value="Prof. Sunil Kumar">Prof. Sunil Kumar (Java)</option>
+                        <option value="Dr. Meera Iyer">Dr. Meera Iyer (DBMS)</option>
+                        <option value="Mr. Vikram Singh">Mr. Vikram Singh (Web Dev)</option>
+                        <option value="Ms. Priya Patel">Ms. Priya Patel (CNS)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Your Rating</label>
+                    <div class="star-rating">
+                        <input type="radio" name="rating" value="5" id="star5">
+                        <label for="star5" title="Excellent">⭐</label>
+                        <input type="radio" name="rating" value="4" id="star4">
+                        <label for="star4" title="Good">⭐</label>
+                        <input type="radio" name="rating" value="3" id="star3" checked>
+                        <label for="star3" title="Average">⭐</label>
+                        <input type="radio" name="rating" value="2" id="star2">
+                        <label for="star2" title="Poor">⭐</label>
+                        <input type="radio" name="rating" value="1" id="star1">
+                        <label for="star1" title="Very Poor">⭐</label>
+                    </div>
+                </div>
+
+                <button class="btn btn-primary" onclick="submitFeedback()">✅ Submit Feedback</button>
+                <div class="text-center mt-20">
+                    <button class="btn btn-outline btn-sm" onclick="logoutStudent()">🚪 Logout</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================= -->
+        <!-- PAGE 3: ADMIN LOGIN                       -->
+        <!-- ========================================= -->
+        <div id="page-admin-login" class="page">
+            <div class="card">
+                <h2 style="color:#fff; margin-bottom:20px;">🛡️ Admin Login</h2>
+                <div class="form-group">
+                    <label>Admin Password</label>
+                    <input type="password" id="adminPass" placeholder="Enter admin password" />
+                </div>
+                <button class="btn btn-primary" onclick="adminLogin()">🔐 Login</button>
+                <div class="text-center mt-20">
+                    <button class="btn btn-outline btn-sm" onclick="showPage('page-login')">← Back to Student</button>
+                </div>
+                <p class="text-muted text-center mt-20">(Default Password: <strong style="color:#fff;">admin123</strong>)</p>
+            </div>
+        </div>
+
+        <!-- ========================================= -->
+        <!-- PAGE 4: ADMIN DASHBOARD                  -->
+        <!-- ========================================= -->
+        <div id="page-admin-dashboard" class="page">
+            <div class="card">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; margin-bottom:20px;">
+                    <h2 style="color:#fff;">📊 Dashboard</h2>
+                    <button class="btn btn-outline btn-sm" onclick="logoutAdmin()">🚪 Logout</button>
+                </div>
+
+                <!-- Stats -->
+                <div class="stats" id="statsContainer">
+                    <div class="stat-item"><h3 id="totalFeedbacks">0</h3><p>Total Feedbacks</p></div>
+                    <div class="stat-item"><h3 id="totalStudents">0</h3><p>Unique Students</p></div>
+                    <div class="stat-item"><h3 id="avgRating">0.0</h3><p>Overall Avg Rating</p></div>
+                </div>
+
+                <!-- Teacher wise average -->
+                <div id="teacherAvgContainer" style="margin-bottom:20px; background:rgba(255,255,255,0.03); padding:12px; border-radius:12px;">
+                    <p style="color:#b0b0d0; font-size:0.9rem;">📌 <span id="teacherAvgText">No data yet</span></p>
+                </div>
+
+                <!-- Feedback Table -->
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Student</th>
+                                <th>Roll</th>
+                                <th>Teacher</th>
+                                <th>Rating</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="feedbackTableBody">
+                            <tr><td colspan="5" style="text-align:center; color:#888;">No feedback submitted yet.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="text-center mt-20">
+                    <button class="btn btn-danger btn-sm" onclick="clearAllData()">🗑️ Clear All Data</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ========================================= -->
+    <!-- JAVASCRIPT (Complete Logic)              -->
+    <!-- ========================================= -->
+    <script>
+        // ---------- Global Variables ----------
+        let currentStudent = {
+            name: '',
+            roll: ''
+        };
+
+        // ---------- Utility: Toast ----------
+        function showToast(msg, isError = false) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.className = 'toast show';
+            if (isError) t.classList.add('error');
+            else t.classList.remove('error');
+            setTimeout(() => { t.classList.remove('show'); }, 3500);
+        }
+
+        // ---------- Data Management (localStorage) ----------
+        function getData() {
+            const raw = localStorage.getItem('feedbackData');
+            return raw ? JSON.parse(raw) : [];
+        }
+
+        function saveData(data) {
+            localStorage.setItem('feedbackData', JSON.stringify(data));
+        }
+
+        // ---------- Page Navigation ----------
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+        }
+
+        // ---------- STUDENT LOGIN ----------
+        function studentLogin() {
+            const name = document.getElementById('studentName').value.trim();
+            const roll = document.getElementById('rollNo').value.trim();
+
+            if (name === '' || roll === '') {
+                showToast('⚠️ Please enter both Name and Roll Number.', true);
+                return;
+            }
+
+            currentStudent.name = name;
+            currentStudent.roll = roll;
+
+            document.getElementById('displayName').textContent = name;
+            document.getElementById('displayRoll').textContent = roll;
+
+            // Reset rating to default (3 star)
+            document.getElementById('star3').checked = true;
+
+            showPage('page-feedback');
+            showToast('✅ Welcome, ' + name + '! Please give your feedback.');
+        }
+
+        // ---------- SUBMIT FEEDBACK ----------
+        function submitFeedback() {
+            const teacher = document.getElementById('teacherSelect').value;
+            const ratingEl = document.querySelector('input[name="rating"]:checked');
+            const rating = ratingEl ? parseInt(ratingEl.value) : 3;
+
+            // Validation
+            if (!teacher) {
+                showToast('⚠️ Please select a teacher.', true);
+                return;
+            }
+
+            // Save to localStorage
+            const data = getData();
+            const newEntry = {
+                id: Date.now(),
+                studentName: currentStudent.name,
+                rollNo: currentStudent.roll,
+                teacher: teacher,
+                rating: rating,
+                timestamp: new Date().toLocaleString()
+            };
+            data.push(newEntry);
+            saveData(data);
+
+            showToast('🎉 Feedback submitted successfully for ' + teacher + '!');
+
+            // Reset rating to default (3)
+            document.getElementById('star3').checked = true;
+            // Optionally reset teacher? No, keep selected for next submission.
+        }
+
+        // ---------- STUDENT LOGOUT ----------
+        function logoutStudent() {
+            currentStudent = { name: '', roll: '' };
+            document.getElementById('studentName').value = '';
+            document.getElementById('rollNo').value = '';
+            showPage('page-login');
+            showToast('👋 Logged out successfully.');
+        }
+
+        // ---------- ADMIN LOGIN ----------
+        function adminLogin() {
+            const pass = document.getElementById('adminPass').value.trim();
+            if (pass === 'admin123') {
+                showPage('page-admin-dashboard');
+                renderDashboard();
+                document.getElementById('adminPass').value = '';
+                showToast('🔓 Welcome Admin!');
+            } else {
+                showToast('❌ Invalid Admin Password!', true);
+            }
+        }
+
+        // ---------- ADMIN LOGOUT ----------
+        function logoutAdmin() {
+            showPage('page-admin-login');
+            showToast('👋 Admin logged out.');
+        }
+
+        // ---------- RENDER DASHBOARD ----------
+        function renderDashboard() {
+            const data = getData();
+            const tbody = document.getElementById('feedbackTableBody');
+
+            if (data.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:#888;">No feedback submitted yet.</td></tr>`;
+                document.getElementById('totalFeedbacks').textContent = '0';
+                document.getElementById('totalStudents').textContent = '0';
+                document.getElementById('avgRating').textContent = '0.0';
+                document.getElementById('teacherAvgText').textContent = 'No data yet';
+                return;
+            }
+
+            // --- Stats ---
+            document.getElementById('totalFeedbacks').textContent = data.length;
+
+            const uniqueStudents = new Set(data.map(d => d.rollNo));
+            document.getElementById('totalStudents').textContent = uniqueStudents.size;
+
+            const totalRating = data.reduce((sum, d) => sum + d.rating, 0);
+            const avg = (totalRating / data.length).toFixed(1);
+            document.getElementById('avgRating').textContent = avg;
+
+            // --- Teacher wise Average ---
+            const teacherMap = {};
+            data.forEach(d => {
+                if (!teacherMap[d.teacher]) teacherMap[d.teacher] = { total: 0, count: 0 };
+                teacherMap[d.teacher].total += d.rating;
+                teacherMap[d.teacher].count += 1;
+            });
+
+            let teacherStr = '';
+            for (const [teacher, vals] of Object.entries(teacherMap)) {
+                const tAvg = (vals.total / vals.count).toFixed(1);
+                teacherStr += `${teacher} → ⭐ ${tAvg} (${vals.count} reviews) &nbsp;&nbsp;|&nbsp;&nbsp;`;
+            }
+            document.getElementById('teacherAvgText').innerHTML = teacherStr || 'No data';
+
+            // --- Table Rows ---
+            let html = '';
+            // Show latest first (reverse)
+            const sorted = [...data].reverse();
+            sorted.forEach(d => {
+                const stars = '⭐'.repeat(d.rating) + '☆'.repeat(5 - d.rating);
+                html += `<tr>
+                            <td><strong>${d.studentName}</strong></td>
+                            <td><span class="badge">${d.rollNo}</span></td>
+                            <td>${d.teacher}</td>
+                            <td class="rating-stars-display">${stars}</td>
+                            <td><button class="btn btn-danger btn-sm" onclick="deleteFeedback(${d.id})">Delete</button></td>
+                        </tr>`;
+            });
+            tbody.innerHTML = html;
+        }
+
+        // ---------- DELETE SINGLE FEEDBACK ----------
+        function deleteFeedback(id) {
+            if (!confirm('Are you sure you want to delete this feedback?')) return;
+            let data = getData();
+            data = data.filter(d => d.id !== id);
+            saveData(data);
+            renderDashboard();
+            showToast('🗑️ Feedback deleted successfully.');
+        }
+
+        // ---------- CLEAR ALL DATA ----------
+        function clearAllData() {
+            if (!confirm('⚠️ Delete ALL feedback data permanently?')) return;
+            saveData([]);
+            renderDashboard();
+            showToast('🗑️ All data cleared.');
+        }
+
+        // ---------- Auto-refresh dashboard if open (optional) ----------
+        // Handle Enter key press on admin password
+        document.getElementById('adminPass').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') adminLogin();
+        });
+        document.getElementById('studentName').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') studentLogin();
+        });
+        document.getElementById('rollNo').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') studentLogin();
+        });
+    </script>
+
+</body>
+</html>
